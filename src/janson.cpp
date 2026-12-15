@@ -1,6 +1,3 @@
-#include <smsdk_ext.h>
-#include <jansson.h>
-
 #include "jansson.h"
 
 using namespace nJansson;
@@ -65,16 +62,8 @@ IJson *Jansson::create(const SourceMod::PathType& type, const char *path, const 
     return new Json(object, false);
 }
 
-IHandleTypeManager *Jansson::types() const {
-    return m_pHandleTypeManager;
-}
-
-Jansson::Jansson(const CHandleTypeManager& manager) :
-    m_pHandleTypeManager(new CHandleTypeManager(manager))
-{}
-
-Jansson::~Jansson() {
-    delete (CHandleTypeManager*) m_pHandleTypeManager;
+const SourceMod::HandleType_t& Jansson::type() const {
+    return g_jsonType;
 }
 
 void Jansson::close(IJson *json) {

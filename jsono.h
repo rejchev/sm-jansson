@@ -3,6 +3,11 @@
 
 #include <ISourceMod.h>
 
+#include <sp_vm_types.h>
+
+#include <src/handle.h>
+#include <src/jansson.h>
+
 extern cell_t JsonObjectGetJson(SourcePawn::IPluginContext *pContext, const cell_t *params);
 extern cell_t JsonObjectGetInt(SourcePawn::IPluginContext *pContext, const cell_t *params);
 extern cell_t JsonObjectGetBool(SourcePawn::IPluginContext *pContext, const cell_t *params);

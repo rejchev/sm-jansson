@@ -1,21 +1,14 @@
-#include "json_natives.h"
-
-#include <cstdio>
-#include <extension.h>
-#include <src/utils/types.h>
-#include <src/utils/handles.h>
+#include "json.h"
 
 cell_t JsonCreate(IPluginContext *pContext, const cell_t *params) {
-    const nJansson::IHandleType* pType;
-    if((pType = nJansson::GetHandleType(pJansson, "Json")) == nullptr)
-        return BAD_HANDLE;
+    
 
     char* str;
     pContext->LocalToString(params[1], &str);
 
     nJansson::IJson* json;
     nJansson::JsonError_t error = {};
-    if((json = pJansson->create(str, params[2], &error)) == nullptr) {
+    if((json = g_Jansson.create(str, params[2], &error)) == nullptr) {
 
         char* buffer = nullptr;
 
@@ -26,23 +19,19 @@ cell_t JsonCreate(IPluginContext *pContext, const cell_t *params) {
             snprintf(buffer, params[4], "%s [%d:%d]", error.text, error.line, error.column);
 
         return BAD_HANDLE;
-    }
-
-    HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
-    return (cell_t) nJansson::CreateHandle(json, pType, &sec);
+    }HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
+    return (cell_t) nJansson::Handle::Create(json, &sec);
 }
 
 cell_t JsonCreateFromFile(IPluginContext *pContext, const cell_t *params) {
-    const nJansson::IHandleType* pType;
-    if((pType = nJansson::GetHandleType(pJansson, "Json")) == nullptr)
-        return BAD_HANDLE;
+    
 
     char *path;
     pContext->LocalToString(params[1], &path);
 
     nJansson::IJson* json;
     nJansson::JsonError_t error = {};
-    if((json = pJansson->create(Path_Game, path, params[2], &error)) == nullptr) {
+    if((json = g_Jansson.create(Path_Game, path, params[2], &error)) == nullptr) {
 
         char* buffer = nullptr;
         if(params[3] && params[4])
@@ -52,21 +41,15 @@ cell_t JsonCreateFromFile(IPluginContext *pContext, const cell_t *params) {
             snprintf(buffer, params[4], "%s [%d:%d]", error.text, error.line, error.column);
 
         return BAD_HANDLE;
-    }
-
-    HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
-    return (cell_t) nJansson::CreateHandle(json, pType, &sec);
+    }HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
+    return (cell_t) nJansson::Handle::Create(json, &sec);
 }
 
 cell_t JsonDump(IPluginContext *pContext, const cell_t *params) {
-    const nJansson::IHandleType* pType;
-    if((pType = nJansson::GetHandleType(pJansson, "Json")) == nullptr)
-        return 0;
-
     HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
 
     nJansson::IJson* json;
-    if((json = nJansson::ReadJsonHandle(params[1], pType, &sec)) == nullptr)
+    if((json = nJansson::Handle::Json(params[1], &sec)) == nullptr)
         return 0;
 
     char* buffer;
@@ -75,67 +58,51 @@ cell_t JsonDump(IPluginContext *pContext, const cell_t *params) {
     if(!json->dump(buffer, params[3],params[4]))
         return 0;
 
-    if(params[5] == 1 && nJansson::FreeHandle(params[1], json, pType, &sec) != nullptr)
-        pJansson->close((nJansson::IJson*) json);
+    if(params[5] == 1 && nJansson::Handle::Free(params[1], json, &sec) != nullptr)
+        g_Jansson.close((nJansson::IJson*) json);
 
     return 1;
 }
 
 cell_t JsonEqual(IPluginContext *pContext, const cell_t *params) {
-    const nJansson::IHandleType* pType;
-    if((pType = nJansson::GetHandleType(pJansson, "Json")) == nullptr)
-        return 0;
-
     HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
 
     nJansson::IJson* json;
-    if((json = nJansson::ReadJsonHandle(params[1], pType, &sec)) == nullptr)
+    if((json = nJansson::Handle::Json(params[1], &sec)) == nullptr)
         return 0;
 
     nJansson::IJson* json1;
-    if((json1 = nJansson::ReadJsonHandle(params[2], pType, &sec)) == nullptr)
+    if((json1 = nJansson::Handle::Json(params[2], &sec)) == nullptr)
         return 0;
 
     return json->equal(json1);
 }
 
 cell_t JsonGetType(IPluginContext *pContext, const cell_t *params) {
-    const nJansson::IHandleType* pType;
-    if((pType = nJansson::GetHandleType(pJansson, "Json")) == nullptr)
-        return false;
-
     HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
 
     nJansson::IJson* json;
-    if((json = nJansson::ReadJsonHandle(params[1], pType, &sec)) == nullptr)
+    if((json = nJansson::Handle::Json(params[1], &sec)) == nullptr)
         return false;
 
     return json->type();
 }
 
 cell_t JsonValidState(IPluginContext *pContext, const cell_t *params) {
-    const nJansson::IHandleType* pType;
-    if((pType = nJansson::GetHandleType(pJansson, "Json")) == nullptr)
-        return 0;
-
     HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
 
     nJansson::IJson* json;
-    if((json = nJansson::ReadJsonHandle(params[1], pType, &sec)) == nullptr)
+    if((json = nJansson::Handle::Json(params[1], &sec)) == nullptr)
         return 0;
 
     return json->isOK();
 }
 
 cell_t JsonGetString(IPluginContext *pContext, const cell_t *params) {
-    const nJansson::IHandleType* pType;
-    if((pType = nJansson::GetHandleType(pJansson, "Json")) == nullptr)
-        return 0;
-
     HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
 
     nJansson::IJson* json;
-    if((json = nJansson::ReadJsonHandle(params[1], pType, &sec)) == nullptr)
+    if((json = nJansson::Handle::Json(params[1], &sec)) == nullptr)
         return 0;
 
     const char* value;
@@ -143,21 +110,17 @@ cell_t JsonGetString(IPluginContext *pContext, const cell_t *params) {
     || pContext->StringToLocalUTF8(params[2], params[3], value, nullptr))
         return 0;
 
-    if(params[4] == 1 && nJansson::FreeHandle(params[1], json, pType, &sec) != nullptr)
-        pJansson->close((nJansson::IJson*)json);
+    if(params[4] == 1 && nJansson::Handle::Free(params[1], json, &sec) != nullptr)
+        g_Jansson.close((nJansson::IJson*)json);
 
     return 1;
 }
 
 cell_t JsonGetInt64(IPluginContext *pContext, const cell_t *params) {
-    const nJansson::IHandleType* pType;
-    if((pType = nJansson::GetHandleType(pJansson, "Json")) == nullptr)
-        return 0;
-
     HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
 
     nJansson::IJson* json;
-    if((json = nJansson::ReadJsonHandle(params[1], pType, &sec)) == nullptr)
+    if((json = nJansson::Handle::Json(params[1], &sec)) == nullptr)
         return 0;
 
     long long value = 0;
@@ -169,47 +132,39 @@ cell_t JsonGetInt64(IPluginContext *pContext, const cell_t *params) {
             nullptr))
         return 0;
 
-    if(params[4] == 1 && nJansson::FreeHandle(params[1], json, pType, &sec) != nullptr)
-        pJansson->close((nJansson::IJson*) json);
+    if(params[4] == 1 && nJansson::Handle::Free(params[1], json, &sec) != nullptr)
+        g_Jansson.close((nJansson::IJson*) json);
 
     return 1;
 }
 
 cell_t JsonGetInt(IPluginContext *pContext, const cell_t *params) {
-    const nJansson::IHandleType* pType;
-    if((pType = nJansson::GetHandleType(pJansson, "Json")) == nullptr)
-        return 0;
-
     HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
 
     nJansson::IJson* json;
-    if((json = nJansson::ReadJsonHandle(params[1], pType, &sec)) == nullptr)
+    if((json = nJansson::Handle::Json(params[1], &sec)) == nullptr)
         return 0;
 
     long long int value = 0;
     if(json->get(&value) && params[2] == 1)
-        if(nJansson::FreeHandle(params[1], json, pType, &sec) != nullptr)
-            pJansson->close((nJansson::IJson*)json);
+        if(nJansson::Handle::Free(params[1], json, &sec) != nullptr)
+            g_Jansson.close((nJansson::IJson*)json);
 
     return (cell_t) value;
 }
 
 cell_t JsonGetIntEx(IPluginContext *pContext, const cell_t *params) {
-    const nJansson::IHandleType* pType;
-    if((pType = nJansson::GetHandleType(pJansson, "Json")) == nullptr)
-        return 0;
-
     HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
 
     nJansson::IJson* json;
-    if((json = nJansson::ReadJsonHandle(params[1], pType, &sec)) == nullptr)
+    if((json = nJansson::Handle::Json(params[1], &sec)) == nullptr)
         return 0;
 
     bool success;
     long long int value = 0;
     if((success = json->get(&value)) && params[3] == 1)
-        if(nJansson::FreeHandle(params[1], json, pType, &sec) != nullptr)
-            pJansson->close((nJansson::IJson*)json);
+        if(nJansson::Handle::Free(params[1], json, &sec) != nullptr)
+            g_Jansson.close((nJansson::IJson*)json);
 
     if(success)
         pContext->GetLocalParams()[2] = (cell_t)value;
@@ -218,40 +173,32 @@ cell_t JsonGetIntEx(IPluginContext *pContext, const cell_t *params) {
 }
 
 cell_t JsonGetBool(IPluginContext *pContext, const cell_t *params) {
-    const nJansson::IHandleType* pType;
-    if((pType = nJansson::GetHandleType(pJansson, "Json")) == nullptr)
-        return 0;
-
     HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
 
     nJansson::IJson* json;
-    if((json = nJansson::ReadJsonHandle(params[1], pType, &sec)) == nullptr)
+    if((json = nJansson::Handle::Json(params[1], &sec)) == nullptr)
         return 0;
 
     bool value = false;
     if(json->get(&value) && params[2] == 1)
-        if(nJansson::FreeHandle(params[1], json, pType, &sec) != nullptr)
-            pJansson->close((nJansson::IJson*)json);
+        if(nJansson::Handle::Free(params[1], json, &sec) != nullptr)
+            g_Jansson.close((nJansson::IJson*)json);
 
     return (cell_t)value;
 }
 
 cell_t JsonGetBoolEx(IPluginContext *pContext, const cell_t *params) {
-    const nJansson::IHandleType* pType;
-    if((pType = nJansson::GetHandleType(pJansson, "Json")) == nullptr)
-        return 0;
-
     HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
 
     nJansson::IJson* json;
-    if((json = nJansson::ReadJsonHandle(params[1], pType, &sec)) == nullptr)
+    if((json = nJansson::Handle::Json(params[1], &sec)) == nullptr)
         return 0;
 
     bool success;
     bool value = false;
     if((success = json->get(&value)) && params[3] == 1)
-        if(nJansson::FreeHandle(params[1], json, pType, &sec) != nullptr)
-            pJansson->close((nJansson::IJson*)json);
+        if(nJansson::Handle::Free(params[1], json, &sec) != nullptr)
+            g_Jansson.close((nJansson::IJson*)json);
 
     if(success)
         pContext->GetLocalParams()[2] = (cell_t)value;
@@ -260,40 +207,32 @@ cell_t JsonGetBoolEx(IPluginContext *pContext, const cell_t *params) {
 }
 
 cell_t JsonGetFloat(IPluginContext *pContext, const cell_t *params) {
-    const nJansson::IHandleType* pType;
-    if((pType = nJansson::GetHandleType(pJansson, "Json")) == nullptr)
-        return 0;
-
     HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
 
     nJansson::IJson* json;
-    if((json = nJansson::ReadJsonHandle(params[1], pType, &sec)) == nullptr)
+    if((json = nJansson::Handle::Json(params[1], &sec)) == nullptr)
         return 0;
 
     double value = 0;
     if(json->get(&value) && params[2] == 1)
-        if(nJansson::FreeHandle(params[1], json, pType, &sec) != nullptr)
-            pJansson->close((nJansson::IJson*)json);
+        if(nJansson::Handle::Free(params[1], json, &sec) != nullptr)
+            g_Jansson.close((nJansson::IJson*)json);
 
     return sp_ftoc((float)value);
 }
 
 cell_t JsonGetFloatEx(IPluginContext *pContext, const cell_t *params) {
-    const nJansson::IHandleType* pType;
-    if((pType = nJansson::GetHandleType(pJansson, "Json")) == nullptr)
-        return 0;
-
     HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
 
     nJansson::IJson* json;
-    if((json = nJansson::ReadJsonHandle(params[1], pType, &sec)) == nullptr)
+    if((json = nJansson::Handle::Json(params[1], &sec)) == nullptr)
         return 0;
 
     bool success;
     double value = 0;
     if((success = json->get(&value)) && params[3] == 1)
-        if(nJansson::FreeHandle(params[1], json, pType, &sec) != nullptr)
-            pJansson->close((nJansson::IJson*)json);
+        if(nJansson::Handle::Free(params[1], json, &sec) != nullptr)
+            g_Jansson.close((nJansson::IJson*)json);
 
     if(success)
         pContext->GetLocalParams()[2] = sp_ftoc((float)value);
@@ -306,14 +245,10 @@ cell_t JsonGetFloatEx(IPluginContext *pContext, const cell_t *params) {
 // @param 3 - flags
 // @param 4 - freeHandle
 cell_t JsonDumpToFile(IPluginContext *pContext, const cell_t *params) {
-    const nJansson::IHandleType* pType;
-    if((pType = nJansson::GetHandleType(pJansson, "Json")) == nullptr)
-        return false;
-
     HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
 
     nJansson::IJson* json;
-    if((json = nJansson::ReadJsonHandle(params[1], pType, &sec)) == nullptr)
+    if((json = nJansson::Handle::Json(params[1], &sec)) == nullptr)
         return false;
 
     char *buffer;
@@ -324,21 +259,17 @@ cell_t JsonDumpToFile(IPluginContext *pContext, const cell_t *params) {
 
     bool success;
     if((success = json->dump(fullPath, params[3]) == 0) && params[4] == 1)
-        if(nJansson::FreeHandle(params[1], json, pType, &sec) != nullptr)
-            pJansson->close((nJansson::IJson*)json);
+        if(nJansson::Handle::Free(params[1], json, &sec) != nullptr)
+            g_Jansson.close((nJansson::IJson*)json);
 
     return success;
 }
 
 cell_t JsonClear(IPluginContext *pContext, const cell_t *params) {
-    const nJansson::IHandleType* pType;
-    if((pType = nJansson::GetHandleType(pJansson, "Json")) == nullptr)
-        return 0;
-
     HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
 
     nJansson::IJson* json;
-    if((json = nJansson::ReadJsonHandle(params[1], pType, &sec)) == nullptr)
+    if((json = nJansson::Handle::Json(params[1], &sec)) == nullptr)
         return 0;
 
     json->clear();
@@ -347,28 +278,20 @@ cell_t JsonClear(IPluginContext *pContext, const cell_t *params) {
 }
 
 cell_t JsonSize(IPluginContext *pContext, const cell_t *params) {
-    const nJansson::IHandleType* pType;
-    if((pType = nJansson::GetHandleType(pJansson, "Json")) == nullptr)
-        return 0;
-
     HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
 
     nJansson::IJson* json;
-    if((json = nJansson::ReadJsonHandle(params[1], pType, &sec)) == nullptr)
+    if((json = nJansson::Handle::Json(params[1], &sec)) == nullptr)
         return 0;
 
     return (cell_t)json->size();
 }
 
 cell_t JsonSizeOf(IPluginContext *pContext, const cell_t *params) {
-    const nJansson::IHandleType* pType;
-    if((pType = nJansson::GetHandleType(pJansson, "Json")) == nullptr)
-        return 0;
-
     HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
 
     nJansson::IJson* json;
-    if((json = nJansson::ReadJsonHandle(params[1], pType, &sec)) == nullptr)
+    if((json = nJansson::Handle::Json(params[1], &sec)) == nullptr)
         return 0;
 
     cell_t size = 0;
@@ -384,14 +307,10 @@ cell_t JsonSizeOf(IPluginContext *pContext, const cell_t *params) {
 }
 
 cell_t JsonFindFirst(IPluginContext *pContext, const cell_t *params) {
-    const nJansson::IHandleType* pType;
-    if((pType = nJansson::GetHandleType(pJansson, "Json")) == nullptr)
-        return 0;
-
     HandleSecurity sec {pContext->GetIdentity(), myself->GetIdentity()};
 
     nJansson::IJson* json;
-    if((json = nJansson::ReadJsonHandle(params[1], pType, &sec)) == nullptr)
+    if((json = nJansson::Handle::Json(params[1], &sec)) == nullptr)
         return 0;
 
     if(json->type() != nJansson::jtObject && json->type() != nJansson::jtArray)
@@ -409,7 +328,7 @@ cell_t JsonFindFirst(IPluginContext *pContext, const cell_t *params) {
     {
         Handle_t handle;
 
-        if((handle = nJansson::CreateHandle((void*)ptr, pType, &sec)) == BAD_HANDLE)
+        if((handle = nJansson::Handle::Create((void*)ptr, &sec)) == BAD_HANDLE)
             return false;
 
         bool result {};
@@ -419,7 +338,7 @@ cell_t JsonFindFirst(IPluginContext *pContext, const cell_t *params) {
         pFunc->Execute((cell_t*)&(result));
 
         // Json object (ptr) is not allocated
-        nJansson::FreeHandle(handle, nullptr, pType, &sec);
+        nJansson::Handle::Free(handle, nullptr, &sec);
 
         return result;
     }};
@@ -428,7 +347,7 @@ cell_t JsonFindFirst(IPluginContext *pContext, const cell_t *params) {
     if((pRes = json->find(interestingType, funcCondition)) == nullptr)
         return 0;
 
-    return (cell_t) nJansson::CreateHandle((void*)pRes, pType, &sec);
+    return (cell_t) nJansson::Handle::Create((void*)pRes, &sec);
 }
 
 const sp_nativeinfo_t JSON_NATIVES[] =

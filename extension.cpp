@@ -1,61 +1,64 @@
 #include <src/jansson.h>
-#include <src/natives.h>
 
 #include "extension.h"
 
 CJanssonExtension g_JanssonExtension;
+CJsonTypeDispatcher g_jsonTypeDispatcher;
 
-nJansson::IJansson* pJansson;
+SourceMod::HandleType_t g_jsonType;
+SourceMod::IHandleTypeDispatch* g_pJsonTypeDispatcher;
+SourceMod::TypeAccess* g_pJsonTypeAccess;
+SourceMod::HandleAccess* g_pJsonHandleAccess;
+SourceMod::IdentityToken_t* g_pJsonIdentityToken;
+bool g_bJsonTypeOwner;
+
+nJansson::Jansson g_Jansson;
 
 SMEXT_LINK(&g_JanssonExtension)
 
-void CJanssonExtension::OnHandleTypeDispatchDestroy(const char* type, SourceMod::IHandleTypeDispatch* pDispatch) {
-    if(strcmp(type, "Json") == 0)
-        delete (CJsonHandler*) pDispatch;
-}
-
 bool CJanssonExtension::SDK_OnLoad(char *error, size_t maxlength, bool late)
 {
-    m_pJsonType = new nJansson::CHandleType (
-            "Json",
-            new CJsonHandler(),
-            OnHandleTypeDispatchDestroy,
-            0,
-            nullptr,
-            nullptr,
-            myself->GetIdentity()
-    );
+    g_bJsonTypeOwner = true;
+    g_pJsonTypeDispatcher = &g_jsonTypeDispatcher;
+    g_pJsonIdentityToken = myself->GetIdentity();
+
+    if((g_jsonType = nJansson::HandleType::Register(
+        "Json",
+        g_pJsonTypeDispatcher,
+        0,
+        g_pJsonTypeAccess,
+        g_pJsonHandleAccess,
+        g_pJsonIdentityToken
+    )) == NO_HANDLE_TYPE) {
+
+        SourceMod::HandleType_t type;
+        if((type = nJansson::HandleType::Find("Json")) == NO_HANDLE_TYPE)
+            return false;
+        
+        const QHandleType* pTypeInfo;
+        if((pTypeInfo = nJansson::HandleType::Info("Json")) == nullptr)
+            return false;
+
+        g_jsonType = type;
+        g_pJsonTypeDispatcher = pTypeInfo->dispatch;
+        g_pJsonTypeAccess = (SourceMod::TypeAccess*)&(pTypeInfo->typeSec);
+        g_pJsonHandleAccess = (SourceMod::HandleAccess*)&(pTypeInfo->hndlSec);
+        g_pJsonIdentityToken = pTypeInfo->typeSec.ident;
+        g_bJsonTypeOwner = false;
+    }
 
 	sharesys->AddNatives(myself, JSON_NATIVES);
     sharesys->AddNatives(myself, JSON_OBJECT_NATIVES);
     sharesys->AddNatives(myself, JSON_ARRAY_NATIVES);
 	sharesys->RegisterLibrary(myself, "jansson");
 
-    if(pJansson != nullptr)
-        delete (nJansson::Jansson *)pJansson;
-
-    pJansson = new nJansson::Jansson();
-
-    if(!pJansson->types()->add(m_pJsonType))
-    {
-        sprintf(error, "Failed on type '%s' registration", m_pJsonType->name());
-        return false;
-    }
-
-	return sharesys->AddInterface(myself, pJansson);
+	return sharesys->AddInterface(myself, &g_Jansson);
 }
 
-void CJanssonExtension::SDK_OnUnload()
-{
-    delete m_pJsonType;
-
-    delete (nJansson::Jansson*) pJansson;
+void CJanssonExtension::SDK_OnUnload() {
+    // pass
 }
 
 void CJanssonExtension::SDK_OnAllLoaded() {
     // pass
-}
-
-void CJsonHandler::OnHandleDestroy(SourceMod::HandleType_t type, void *object) {
-    pJansson->close(static_cast<nJansson::IJson *>(object));
 }
