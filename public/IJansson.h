@@ -21,7 +21,7 @@
  *      12 low bits  - bugs \n
  *
  */
-#define SMINTERFACE_JANSSON_VERSION	    ((3 << 24) & (1 << 12) & 0)
+#define SMINTERFACE_JANSSON_VERSION	    ((4 << 24) & (0 << 12) & 0)
 
 namespace nJansson
 {
@@ -125,9 +125,9 @@ namespace nJansson
 
         /**
          *
-         * @return  Handle type manager (ref with IHandleType)
+         * @return  Extension handle type
          */
-        virtual IHandleTypeManager* types() const =0;
+        virtual const SourceMod::HandleType_t& type() const =0;
 
     public:
 
@@ -252,50 +252,6 @@ namespace nJansson
 
     public:
         virtual bool isOK() const =0;
-    };
-
-
-    class IHandleType
-    {
-    public:
-        virtual const char *name() const =0;
-        virtual SourceMod::IHandleTypeDispatch* dispatch() const =0;
-        virtual SourceMod::HandleType_t parent() const =0;
-        virtual const SourceMod::TypeAccess* typeAccess() const =0;
-        virtual const SourceMod::HandleAccess* handleAccess() const =0;
-        virtual const SourceMod::IdentityToken_t *identity() const =0;
-
-    public:
-        virtual SourceMod::Handle_t createHandle(void *object,
-                               SourceMod::IdentityToken_t* pOwner,
-                               SourceMod::IdentityToken_t* pIdent,
-                               SourceMod::HandleError* pHandleError) const =0;
-
-        virtual SourceMod::Handle_t createHandle(void *object,
-                                                 const SourceMod::HandleSecurity* owner,
-                                                 const SourceMod::HandleAccess* access,
-                                                 SourceMod::HandleError* error) const =0;
-
-    public:
-        virtual SourceMod::HandleType_t id() const =0;
-    };
-
-    class IHandleTypeManager
-    {
-    public:
-        virtual SourceMod::HandleType_t add(const IHandleType* pHType) =0;
-        virtual void remove(const SourceMod::HandleType_t&) =0;
-
-    public:
-        virtual const IHandleType* find(const char* name) const =0;
-        virtual const IHandleType* find(const size_t& index) const =0;
-        virtual const IHandleType* find_t(const SourceMod::HandleType_t&) const =0;
-
-    public:
-        virtual size_t count() const =0;
-
-    protected:
-        virtual const std::vector<const IHandleType *>& container() const =0;
     };
 }
 

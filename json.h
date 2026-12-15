@@ -3,6 +3,11 @@
 
 #include <ISourceMod.h>
 
+#include <sp_vm_types.h>
+
+#include <src/handle.h>
+#include <src/janson.h>
+
 extern cell_t JsonCreate(SourcePawn::IPluginContext *pContext, const cell_t *params);
 extern cell_t JsonCreateFromFile(SourcePawn::IPluginContext *pContext, const cell_t *params);
 extern cell_t JsonDump(SourcePawn::IPluginContext *pContext, const cell_t *params);
