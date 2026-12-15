@@ -9,6 +9,7 @@ SourceMod::TypeAccess* g_pJsonTypeAccess;
 SourceMod::HandleAccess* g_pJsonHandleAccess;
 SourceMod::IdentityToken_t* g_pJsonIdentityToken;
 bool g_bJsonTypeOwner;
+const char* g_pJsonTypeName;
 
 nJansson::Jansson g_Jansson;
 
@@ -17,11 +18,12 @@ SMEXT_LINK(&g_JanssonExtension)
 bool CJanssonExtension::SDK_OnLoad(char *error, size_t maxlength, bool late)
 {
     g_bJsonTypeOwner = true;
+    g_pJsonTypeName = "Json";
     g_pJsonTypeDispatcher = &g_jsonTypeDispatcher;
     g_pJsonIdentityToken = myself->GetIdentity();
 
     if((g_jsonType = nJansson::HandleType::Register(
-        "Json",
+        g_pJsonTypeName,
         g_pJsonTypeDispatcher,
         0,
         g_pJsonTypeAccess,
@@ -30,11 +32,11 @@ bool CJanssonExtension::SDK_OnLoad(char *error, size_t maxlength, bool late)
     )) == NO_HANDLE_TYPE) {
 
         SourceMod::HandleType_t type;
-        if((type = nJansson::HandleType::Find("Json")) == NO_HANDLE_TYPE)
+        if((type = nJansson::HandleType::Find(g_pJsonTypeName)) == NO_HANDLE_TYPE)
             return false;
         
         const QHandleType* pTypeInfo;
-        if((pTypeInfo = nJansson::HandleType::Info("Json")) == nullptr)
+        if((pTypeInfo = nJansson::HandleType::Info(g_pJsonTypeName)) == nullptr)
             return false;
 
         g_jsonType = type;
