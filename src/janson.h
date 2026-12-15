@@ -1,6 +1,7 @@
 #ifndef _INCLUDE_SOURCEMOD_JANSSON_H_
 #define _INCLUDE_SOURCEMOD_JANSSON_H_
 
+#include <public/IJansson.h>
 #include <jansson.h>
 
 #include "handle_type.h"
