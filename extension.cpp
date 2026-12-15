@@ -1,5 +1,3 @@
-#include <src/jansson.h>
-
 #include "extension.h"
 
 CJanssonExtension g_JanssonExtension;

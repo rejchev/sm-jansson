@@ -5,7 +5,7 @@
 #include <src/janson.h>
 
 #include "smsdk_ext.h"
-#include "dispatch.h"
+#include "dispatcher.h"
 #include "jsona.h"
 #include "jsono.h"
 #include "json.h"
