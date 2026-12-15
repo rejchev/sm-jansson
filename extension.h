@@ -2,7 +2,7 @@
 #define _INCLUDE_SOURCEMOD_EXTENSION_PROPER_H_
 
 #include <src/handle_type.h>
-#include <src/jansson.h>
+#include <src/janson.h>
 
 #include "smsdk_ext.h"
 #include "dispatch.h"

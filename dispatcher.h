@@ -3,7 +3,7 @@
 
 #include "smsdk_ext.h"
 
-#include <src/jansson.h>
+#include <src/janson.h>
 
 class CJsonTypeDispatcher : public SourceMod::IHandleTypeDispatch
 {

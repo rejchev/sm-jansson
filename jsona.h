@@ -6,7 +6,7 @@
 #include <sp_vm_types.h>
 
 #include <src/handle.h>
-#include <src/jansson.h>
+#include <src/janson.h>
 
 extern cell_t JsonArrayGetJson(SourcePawn::IPluginContext *pContext, const cell_t *params);
 extern cell_t JsonArrayGetInt(SourcePawn::IPluginContext *pContext, const cell_t *params);
