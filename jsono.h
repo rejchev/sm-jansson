@@ -2,11 +2,10 @@
 #define SM_JANSSON_JSON_O_NATIVES_H
 
 #include <ISourceMod.h>
-
 #include <sp_vm_types.h>
-
-#include <src/handle.h>
 #include <src/janson.h>
+
+#include "handle.h"
 
 extern cell_t JsonObjectGetJson(SourcePawn::IPluginContext *pContext, const cell_t *params);
 extern cell_t JsonObjectGetInt(SourcePawn::IPluginContext *pContext, const cell_t *params);
