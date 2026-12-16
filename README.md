@@ -106,11 +106,3 @@ void Sample::SDK_OnAllLoaded()
 ```
 Header: [IJansson.h](https://github.com/rejchev/sm-jansson/blob/main/public/IJansson.h) </br>
 More information: [SourceMod WiKi](https://wiki.alliedmods.net/Writing_Extensions)
-
-
-## Contacts
-- [Telegram](https://t.me/rejsoft)
-
-## Donuts
-- BTC: ```1MFXSopgnJaZrcJ1t8Ydw9rHvKT13GLGsf```
-- USDT(TON): ```UQAuSiZ3Vbk6PNat69D_Nik-br63EI0kOmGsOXG3YDchmsJl```
