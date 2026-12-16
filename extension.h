@@ -14,9 +14,6 @@
 class CJanssonExtension : public SDKExtension
 {
 public:
-    static void OnHandleTypeDispatchDestroy(const char*, SourceMod::IHandleTypeDispatch*);
-
-public:
 	bool SDK_OnLoad(char *error, size_t maxlength, bool late) override;
 	void SDK_OnUnload() override;
     void SDK_OnAllLoaded() override;
