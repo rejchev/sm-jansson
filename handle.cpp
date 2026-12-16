@@ -16,22 +16,6 @@ SourceMod::Handle_t nJansson::Handle::Create(void *obj, const SourceMod::HandleS
     return handle;
 }
 
-// void *nJansson::Handle::Read(const cell_t &address, const SourceMod::HandleSecurity *sec) {
-//     if(type == nullptr)
-//         return nullptr;
-
-//     void* obj;
-//     HandleError error;
-//     if((error = handlesys->ReadHandle(address, type->id(), sec, (void**)&obj))
-//        != SourceMod::HandleError_None)
-//         smutils->LogError(myself,"Read '%s' handle error (code: %d)", type->name(), error);
-
-//     if(error != HandleError_None)
-//         obj = nullptr;
-
-//     return obj;
-// }
-
 void *nJansson::Handle::Free(const Handle_t &handle, void *obj, const SourceMod::HandleSecurity *sec) {
     if(handlesys->FreeHandle(handle, sec) == SourceMod::HandleError_None)
         return nullptr;

@@ -9,12 +9,12 @@ for cxx in builder.targets:
 
   binary.sources += [
     'extension.cpp',
-    os.path.join(builder.sourcePath, 'src', 'handle_type.cpp'),
-    os.path.join(builder.sourcePath, 'src', 'handle.cpp'),
     os.path.join(builder.sourcePath, 'src', 'janson.cpp'),
     os.path.join(builder.sourcePath, 'src', 'json_utils.cpp'),
     os.path.join(builder.sourcePath, 'src', 'json.cpp'),
     os.path.join(builder.sourcePath, 'src', 'utils.cpp'),
+    os.path.join(builder.sourcePath, 'handle_type.cpp'),
+    os.path.join(builder.sourcePath, 'handle.cpp'),
     os.path.join(builder.sourcePath, 'dispatcher.cpp'),
     os.path.join(builder.sourcePath, 'json.cpp'),
     os.path.join(builder.sourcePath, 'jsona.cpp'),
