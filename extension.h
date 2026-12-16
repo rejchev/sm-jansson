@@ -1,11 +1,11 @@
 #ifndef _INCLUDE_SOURCEMOD_EXTENSION_PROPER_H_
 #define _INCLUDE_SOURCEMOD_EXTENSION_PROPER_H_
 
-#include <src/handle_type.h>
 #include <src/janson.h>
 
 #include "smsdk_ext.h"
 #include "dispatcher.h"
+#include "handle_type.h"
 #include "jsona.h"
 #include "jsono.h"
 #include "json.h"
