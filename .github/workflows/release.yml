@@ -2,7 +2,7 @@ name: Release published
 
 on:
   release:
-    types: [published]
+    types: [released]
   
 jobs:
   release:
